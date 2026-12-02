@@ -35,3 +35,4 @@ Adding a channel, a field or a table means changing the database as well as `ind
 ## Accounts
 
 Domain: Porkbun (sbl.gg, sbl.life). Hosting: Netlify (team SBL). Database: Supabase (org SBL, project SBL-site). Code: GitHub.
+Site maintained by email since December 2026.
