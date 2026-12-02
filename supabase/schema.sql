@@ -10,7 +10,7 @@ create table if not exists public.threads (
   body       text not null check (char_length(body) between 1 and 6000),
   name       text not null default 'Anonymous' check (char_length(name) between 1 and 60),
   pinned     boolean not null default false,
-  key        text unique,            -- fixed handle, e.g. 'preworkout' for the featured debate
+  key        text unique,            -- optional fixed handle (the featured debate is now picked automatically, not by key)
   hidden     boolean not null default false,
   created    timestamptz not null default now()
 );

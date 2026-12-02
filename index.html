@@ -209,14 +209,52 @@ const CHANNELS = [
 function chStyle(c){ return c ? `--ch:${c.color};--ch-bg:${c.bg};` : ""; }
 
 /* ============================================================
-   FEATURED DEBATE  (home page banner; points at a thread by its fixed key)
-   The expert is a SAMPLE placeholder until a real author agrees to take part.
+   FEATURED DEBATE  (home page banner, picked automatically)
+   "This week's debate" = the thread with the most posts (the thread itself
+   plus its replies) in the 7 days before the latest Sunday 10:00 am New York
+   time. It changes every Sunday at 10 am ET. News is never picked. Ties go to
+   the thread with the newest post. If last week was empty, it uses the
+   busiest thread so far this week; if that is empty too, no banner.
    ============================================================ */
 const FEATURED = {
-  key:"preworkout",
   hook:"",   // optional one-line teaser under the title, in your own words
   expert:null, expertRole:"",   // fill in once a real researcher agrees, e.g. "Dr. Jane Doe", "exercise physiologist"
 };
+const WEEK_MS = 7*24*3600*1000;
+/* Latest Sunday 10:00 am America/New_York at or before `now`, as a Date. */
+function lastDebateSwitch(now = new Date()){
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone:"America/New_York", weekday:"short", year:"numeric", month:"numeric",
+    day:"numeric", hour:"numeric", minute:"numeric", hourCycle:"h23" })
+    .formatToParts(now).map(p=>[p.type,p.value]));
+  const wd = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(parts.weekday);
+  let back = wd;
+  if (wd===0 && (+parts.hour*60 + +parts.minute) < 600) back = 7;
+  // 10:00 wall-clock in New York on that Sunday, converted to UTC
+  const guess = Date.UTC(+parts.year, +parts.month-1, +parts.day-back, 10, 0);
+  const ny = new Intl.DateTimeFormat("en-US", { timeZone:"America/New_York", year:"numeric",
+    month:"numeric", day:"numeric", hour:"numeric", minute:"numeric", hourCycle:"h23" })
+    .formatToParts(new Date(guess)).reduce((o,p)=>(o[p.type]=p.value,o),{});
+  const offset = Date.UTC(+ny.year, +ny.month-1, +ny.day, +ny.hour, +ny.minute) - guess;
+  return new Date(guess - offset);
+}
+/* The thread with the most posts created in [from, to), or null. */
+function busiestThread(from, to){
+  const d = db(), inWin = iso => { const t = new Date(iso).getTime(); return t >= from && t < to; };
+  const score = {}, newest = {};
+  const bump = (id, iso) => { score[id] = (score[id]||0)+1; if(!newest[id] || iso > newest[id]) newest[id] = iso; };
+  const ok = new Set(d.threads.filter(t=>t.channel!=="news").map(t=>t.id));
+  d.threads.forEach(t=>{ if(ok.has(t.id) && inWin(t.created)) bump(t.id, t.created); });
+  d.replies.forEach(r=>{ if(ok.has(r.threadId) && inWin(r.created)) bump(r.threadId, r.created); });
+  const ids = Object.keys(score);
+  if(!ids.length) return null;
+  ids.sort((a,b)=> score[b]-score[a] || newest[b].localeCompare(newest[a]));
+  return d.threads.find(t=>String(t.id)===ids[0]) || null;
+}
+function weeklyDebate(){
+  const sw = lastDebateSwitch().getTime();
+  return busiestThread(sw - WEEK_MS, sw) || busiestThread(sw, Date.now() + 60000);
+}
 
 /* ============================================================
    ICONS
@@ -369,7 +407,7 @@ function renderHome(){
 }
 
 function featuredHtml(){
-  const t = db().threads.find(x=>x.key===FEATURED.key);
+  const t = weeklyDebate();
   if(!t) return "";
   const n = repliesTo(t.id).length;
   return `<a class="featured" href="#/t/${t.id}">
