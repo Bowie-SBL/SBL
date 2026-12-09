@@ -14,7 +14,8 @@
 -- Held posts (now only the flood case) go to held_posts (invisible to visitors). To publish
 -- one, run in the Supabase SQL Editor:   select approve_held(<id>);
 -- To reopen posting after a flood:   update site_settings set posting_open = true;
--- To take any post down or put it back: update threads (or replies) set hidden = true/false.
+-- To take any post down or put it back: update threads (or replies) set hidden = true/false,
+-- needs_review = false   (clearing the flag keeps the reviewer from overriding that choice).
 -- Posts added by hand in the Supabase dashboard skip all of this.
 -- IPs are stored only as a salted hash (ip_hash), never in the clear.
 
