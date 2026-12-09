@@ -290,7 +290,8 @@ async function sb(path, opts={}) {
   }
   return r.json();
 }
-// Shown when the database holds a post for review (e.g. it contains a link) instead of publishing it.
+// Shown when the database holds a post instead of publishing it (a site-wide flood). Posts with links
+// are published at once and checked afterwards (supabase/guard.sql).
 const HELD_MSG = "Thanks! Your post is waiting for a quick check by a person and will appear once it is approved.";
 async function loadAll() {
   const [threads, replies] = await Promise.all([
