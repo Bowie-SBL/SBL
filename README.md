@@ -15,6 +15,10 @@ A forum for science-based lifting, where lifters argue about the evidence with t
 3. `git add -A && git commit -m "what changed" && git push`. It goes live automatically.
 4. If something breaks: in Netlify, open **Deploys**, pick the last good one, and click **Publish deploy**.
 
+## Videos tab
+
+The Videos tab (sbl.gg/#/videos) is the `VIDEOS` list in `index.html`, grouped by topic. To add a video, add a line with its YouTube id, title and who is in it. No database change is needed.
+
 ## Moderate
 
 Go to Supabase → **Table Editor** → `threads` or `replies`. Tick **hidden** on a row to take it off the site, or delete the row. Pinned posts and News posts can only be made here, not from the site: add a row with `pinned` = true, or `channel` = `news`.

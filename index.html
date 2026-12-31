@@ -50,6 +50,23 @@
   .search-hit .snip { color:var(--text); font-size:0.9rem; margin-top:6px; }
   .search-hit mark { background:#fff3bf; color:inherit; border-radius:3px; padding:0 1px; }
 
+  /* Tabs under the logo: Forum | Videos */
+  nav.tabs { max-width:1000px; margin:0 auto; padding:0 20px; display:flex; gap:6px; }
+  nav.tabs a { color:#c3d0ec; font-weight:700; font-size:0.95rem; padding:9px 18px; border-radius:10px 10px 0 0; }
+  nav.tabs a:hover { color:#fff; background:rgba(255,255,255,.1); text-decoration:none; }
+  nav.tabs a[aria-current] { background:var(--bg); color:var(--navy); }
+
+  /* Videos tab */
+  .topic-links { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 8px; }
+  .topic-links button { background:#eef4ff; color:var(--accent-dim); border-radius:999px; padding:6px 14px; font-size:0.85rem; }
+  .topic-links button:hover { background:#d6e6ff; }
+  .video-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+  .video { display:block; border:1px solid var(--post-line); border-radius:12px; overflow:hidden; color:inherit; background:#fff; }
+  .video:hover { border-color:var(--accent); background:var(--row-hover); text-decoration:none; }
+  .video img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--navy); }
+  .video .v-title { display:block; color:var(--navy); font-weight:700; font-size:0.95rem; line-height:1.35; padding:11px 13px 0; }
+  .video .v-who { display:block; color:var(--muted); font-size:0.82rem; padding:4px 13px 12px; }
+
   /* Featured debate */
   .featured { display:block; position:relative; overflow:hidden; border-radius:14px; margin-bottom:22px;
     padding:22px 24px 20px; background:linear-gradient(120deg,var(--navy) 0%,#2b3f7a 60%,#1a66e0 130%);
@@ -205,6 +222,10 @@
       <input id="search-q" type="search" maxlength="100" placeholder="Search threads…" aria-label="Search threads" autocomplete="off" />
     </form>
   </div>
+  <nav class="tabs" aria-label="Site sections">
+    <a href="#/" id="tab-forum">Forum</a>
+    <a href="#/videos" id="tab-videos">Videos</a>
+  </nav>
 </header>
 
 <main><div class="wrap" id="app">Loading…</div></main>
@@ -228,6 +249,85 @@ const CHANNELS = [
     desc:"Q&A with researchers and invited authors from the primary literature." },
 ];
 function chStyle(c){ return c ? `--ch:${c.color};--ch-bg:${c.bg};` : ""; }
+
+/* ============================================================
+   VIDEOS  (the Videos tab, #/videos; edit topics/videos/order here)
+   id = the 11 characters after "watch?v=" in the YouTube address.
+   who = who is speaking or whose channel it is ("" if not sure).
+   ============================================================ */
+const VIDEOS = [
+  { topic:"Start here", videos:[
+    { id:"lu_BObG6dj8", title:"How To Build Muscle (Explained In 5 Levels)", who:"Jeff Nippard" },
+    { id:"u8ZoCPQN6iY", title:"How to Build Muscle in 2024, Using Science (100+ Studies)", who:"Dr. Milo Wolf" },
+    { id:"XSG4KWjhg3E", title:"How to Grow Muscle (ft. Dr. Brad Schoenfeld)", who:"Stronger By Science" },
+    { id:"aylKRc_QxYs", title:"Hypertrophy Fundamentals", who:"Dr. Mike Israetel (interview)" },
+    { id:"z5O01gmNW3s", title:"The Most Important Muscle Building Studies from 2024", who:"House of Hypertrophy" },
+  ]},
+  { topic:"Volume: how many sets", videos:[
+    { id:"qwv3JqOUqWs", title:"How Much Training Volume Do You Really Need? (Science Explained)", who:"Jeff Nippard" },
+    { id:"g5CNAjk6Pbw", title:"Everything You Need To Know About Training Volume & Hypertrophy", who:"Greg Nuckols (interview)" },
+    { id:"2kwl5LiuCs4", title:"Training Volume & Hypertrophy: How Much Do You Need?", who:"Dr. Mike Israetel (interview)" },
+    { id:"zqXjTxlG38M", title:"52 Sets for Optimal Growth?! (New Study)", who:"Dr. Milo Wolf" },
+    { id:"Gty94QARt-4", title:"More Sets for More Gains?", who:"Dr. Layne Norton, Biolayne" },
+    { id:"azVLigOZsXU", title:"Large Gains in Minimal Time: The Minimal Effective Dose for Hypertrophy", who:"Dr. Brad Schoenfeld (interview)" },
+  ]},
+  { topic:"Training to failure", videos:[
+    { id:"BAKgSVNo-TM", title:"Should You Train to Failure to Build Muscle?", who:"Dr. Milo Wolf and Dr. Pak" },
+    { id:"CTtSYiiFxDo", title:"How To Train Harder (Science Explained)", who:"Dr. Pak" },
+    { id:"zdm-57v9P0E", title:"Does the Evidence Now Support Effective Reps?", who:"Greg Nuckols (interview)" },
+    { id:"qD3KxvQ9_KY", title:"Using Training Volume and Failure Appropriately", who:"Dr. Layne Norton, Biolayne" },
+  ]},
+  { topic:"Frequency and splits", videos:[
+    { id:"eLECeFrFyJ4", title:"Which Routine Builds the Most Muscle? (Science Explained)", who:"Dr. Milo Wolf" },
+    { id:"VBK4-TSKNhc", title:"The Training Frequency Roundtable", who:"Dr. Eric Helms and Dr. Mike Israetel" },
+    { id:"3zYYhGfIvAk", title:"How Does Training Frequency Affect Training Volume?", who:"Stronger By Science" },
+  ]},
+  { topic:"Reps, tempo and rest", videos:[
+    { id:"qfPDdj4XGJ0", title:"High vs Low Reps: Which is Better for Muscle Growth?", who:"Dr. Milo Wolf" },
+    { id:"ES4s0xQKeYw", title:"Slow vs Fast Reps: Which is Better for Muscle Growth?", who:"Dr. Milo Wolf" },
+    { id:"TQxMvpe2lQ8", title:"Fast or Slow Reps for Muscle Growth?", who:"Jeff Nippard" },
+    { id:"5YWPjRZAiiY", title:"I Was Wrong About Rest Times (New Study)", who:"Dr. Milo Wolf" },
+    { id:"hyQHdr8as3U", title:"Rest Periods: New Study Changes Things (Or Does It?)", who:"House of Hypertrophy" },
+  ]},
+  { topic:"Range of motion and lengthened partials", videos:[
+    { id:"ftpH4-xFGQI", title:"The World's Smartest Muscle Building Technique", who:"Jeff Nippard" },
+    { id:"vyNmCM5kpqQ", title:"Lengthened Partials, Training Intensity and More", who:"Dr. Milo Wolf (interview)" },
+    { id:"oF3QmqeNtq8", title:"A Critical Look At Lengthened Partials", who:"Kassem Hanson (interview)" },
+    { id:"8J0EaF5ZHhs", title:"On Full ROM and Lengthened Partials", who:"Dr. Mike Israetel (interview)" },
+  ]},
+  { topic:"Choosing exercises", videos:[
+    { id:"NsEbXsTwas8", title:"The Best & Worst Chest Exercises To Build Muscle (Ranked!)", who:"Jeff Nippard" },
+    { id:"jLvqKgW-_G8", title:"The Best And Worst Back Exercises (Ranked By Science)", who:"Jeff Nippard" },
+    { id:"kIXcoivzGf8", title:"The Best & Worst Quad Exercises (Ranked Using Science)", who:"Jeff Nippard" },
+    { id:"LwHoNk-sjgs", title:"The Most Effective Science-Based Push Workout: Chest, Shoulders & Triceps", who:"Jeff Nippard" },
+    { id:"hOVtRzwe2gA", title:"How to Order Exercises Within Your Workout (Science Explained)", who:"Dr. Milo Wolf" },
+    { id:"l6HQ-CSHfB8", title:"Overrated vs Underrated Exercises", who:"Menno Henselmans (interview)" },
+  ]},
+  { topic:"Getting stronger", videos:[
+    { id:"OPEDjl88P-4", title:"How To Get Bigger & Stronger At The Same Time (Powerbuilding Science Explained)", who:"Jeff Nippard" },
+    { id:"cAxI4OjORpI", title:"Get Stronger Doing Less Training (Science Explained)", who:"Stronger By Science" },
+    { id:"CyDLbrZK75U", title:"Optimal Protocols to Build Strength & Grow Muscles", who:"Dr. Andy Galpin, Huberman Lab" },
+    { id:"1-jLr6JoH0w", title:"How to Train for Muscle and Strength", who:"Dr. Eric Helms (interview)" },
+  ]},
+  { topic:"Protein and diet", videos:[
+    { id:"Pok0Jg2JAkE", title:"The Smartest Way To Use Protein To Build Muscle (Science Explained)", who:"Jeff Nippard" },
+    { id:"P6GRoE7SYmI", title:"How Much Protein Do You Actually Need for Muscle Growth?", who:"Stronger By Science" },
+    { id:"RX0Xdm67lU0", title:"Plant Protein is as Good as Animal Protein for Building Muscle? New Study Breakdown", who:"Dr. Layne Norton, Biolayne" },
+    { id:"M4K0s792wAU", title:"How To Build Muscle And Lose Fat At The Same Time (Body Recomposition)", who:"Jeff Nippard" },
+    { id:"8BKbu_s8p1Q", title:"How To Eat To Build Muscle & Lose Fat (Lean Bulking Full Day Of Eating)", who:"Jeff Nippard" },
+    { id:"I7EryDwDohM", title:"Calories & Macros For Fat Loss", who:"Dr. Eric Helms (interview)" },
+  ]},
+  { topic:"Supplements", videos:[
+    { id:"QSPmsqYRL2Y", title:"How To Use Creatine To Build Muscle: Loading, Timing & Hair Loss?", who:"Jeff Nippard" },
+    { id:"y0kJfiU7-Z0", title:"What Does the Research Say About the Cognitive Effects of Creatine?", who:"Stronger By Science" },
+    { id:"unowqBYbWeg", title:"The Worst Supplements Everyone Takes For Muscle Growth (Science Explained)", who:"Jeff Nippard" },
+  ]},
+  { topic:"Warm-up, sleep and recovery", videos:[
+    { id:"pUfTC-UGLjs", title:"The Perfect Warm-Up For Muscle Growth and Strength (Science Explained)", who:"" },
+    { id:"fVbbUhRHlh8", title:"How Sleep Affects Your Gains (And How To Get More Of It!)", who:"" },
+    { id:"38_zUQZ8ni4", title:"Deload Weeks Don't Work? (Recovery Science)", who:"" },
+  ]},
+];
 
 /* ============================================================
    FEATURED DEBATE  (home page banner, picked automatically)
@@ -570,6 +670,26 @@ function renderThread(id){
   });
 }
 
+/* Videos tab: one section per topic; each card opens the video on YouTube. */
+function renderVideos(){
+  document.title = "Videos — sbl.gg";
+  const total = VIDEOS.reduce((n,s)=>n+s.videos.length, 0);
+  const sections = VIDEOS.map((s,i)=>`
+    <h2 class="section-h" id="topic-${i}">${esc(s.topic)} <small>${s.videos.length} videos</small></h2>
+    <div class="video-grid">${s.videos.map(v=>`<a class="video" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">
+        <img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" />
+        <span class="v-title">${esc(v.title)}</span><span class="v-who">${esc(v.who || "YouTube")}</span>
+      </a>`).join("")}</div>`).join("");
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <div class="page-head"><h1>Videos</h1></div>
+    <p class="page-sub">${total} videos on science-based lifting, sorted by topic. They open on YouTube.</p>
+    <div class="topic-links">${VIDEOS.map((s,i)=>`<button type="button" data-topic="${i}">${esc(s.topic)}</button>`).join("")}</div>
+    ${sections}`;
+  app.querySelectorAll("[data-topic]").forEach(b=>b.addEventListener("click", ()=>
+    document.getElementById("topic-"+b.dataset.topic).scrollIntoView({ behavior:"smooth" })));
+}
+
 /* ============================================================
    SEARCH  (#/search/<words>; runs in the browser over the loaded posts)
    Every word must appear somewhere in the thread: its title, its post or
@@ -647,7 +767,11 @@ function route(){
   const h=(location.hash||"").replace(/^#\/?/,"");
   const parts=h.split("/");
   if(parts[0]!=="search") document.getElementById("search-q").value = "";
-  if(parts[0]==="c" && parts[1]) renderChannel(decodeURIComponent(parts[1]));
+  const onVideos = parts[0]==="videos";
+  document.getElementById(onVideos ? "tab-videos" : "tab-forum").setAttribute("aria-current", "page");
+  document.getElementById(onVideos ? "tab-forum" : "tab-videos").removeAttribute("aria-current");
+  if(onVideos) renderVideos();
+  else if(parts[0]==="c" && parts[1]) renderChannel(decodeURIComponent(parts[1]));
   else if(parts[0]==="t" && parts[1]) renderThread(decodeURIComponent(parts[1]));
   else if(parts[0]==="search"){ let q=parts.slice(1).join("/"); try{ q=decodeURIComponent(q); }catch{} renderSearch(q); }
   else renderHome();
@@ -655,6 +779,7 @@ function route(){
 window.addEventListener("hashchange", route);
 document.getElementById("app").innerHTML = '<p class="empty">Loading…</p>';
 loadAll().then(route).catch(()=>{
+  if(location.hash==="#/videos"){ route(); return; }   // the Videos tab doesn't need the database
   document.getElementById("app").innerHTML = '<p class="empty">Couldn\'t reach the forum. Refresh to try again.</p>';
 });
 </script>
